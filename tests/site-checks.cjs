@@ -19,7 +19,9 @@ function walk(directory = root) {
   });
 }
 const files = walk();
-const htmlFiles = files.filter(file => file.endsWith('.html'));
+const isGoogleVerificationFile = file => /^google[0-9a-f]+\.html$/.test(file)
+  && read(file).trim() === `google-site-verification: ${file}`;
+const htmlFiles = files.filter(file => file.endsWith('.html') && !isGoogleVerificationFile(file));
 const html = new Map(htmlFiles.map(file => [file, read(file)]));
 const unescape = text => text.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
 function attributes(tag) {

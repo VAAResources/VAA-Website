@@ -100,7 +100,7 @@ test('Sitemap covers exactly the canonical public pages and is advertised in rob
   assert.match(read('robots.txt'), /Sitemap:\s*https:\/\/www\.vaaresources\.com\/sitemap\.xml/);
 });
 
-test('Public pages use corporate-only email and one shared measurement script', () => {
+test('Public pages use corporate-only email and reserve measurement for marketing pages', () => {
   for (const [file, source] of html) {
     assert.doesNotMatch(source, /\bonclick\s*=/i, `${file}: inline handler bypasses shared measurement`);
     assert.doesNotMatch(source, /investor_enquiry_click|\b(?:admin|steve)@/i, `${file}: obsolete tracking or nonpublic email`);
@@ -108,11 +108,24 @@ test('Public pages use corporate-only email and one shared measurement script', 
     for (const email of emails) assert.equal(email.toLowerCase(), 'corporate@vaaresources.com', `${file}: noncorporate email`);
     const scripts = tags(source, 'script');
     const shared = scripts.filter(tag => tag.src === '/assets/site.js');
-    assert.equal(shared.length, file === 'privacy.html' ? 0 : 1, `${file}: unexpected shared script count`);
+    const informational = ['privacy.html', 'app/privacy.html', 'app/support.html'].includes(file);
+    assert.equal(shared.length, informational ? 0 : 1, `${file}: unexpected shared script count`);
+    if (informational) {
+      assert.ok(scripts.every(script => !script.src && script.type === 'application/ld+json'), `${file}: unexpected executable script`);
+    }
     assert.ok(!scripts.some(tag => /googletagmanager/.test(tag.src || '')), `${file}: duplicate direct Google tag`);
     assert.doesNotMatch(source, /gtag\s*\(/, `${file}: legacy inline tracking`);
   }
   assert.doesNotMatch(read('assets/site.js'), /investor_enquiry_click|\b(?:admin|steve)@/i);
+});
+
+test('App support and privacy routes have a direct email contact and link to each other', () => {
+  for (const [page, related] of [['support', 'privacy'], ['privacy', 'support']]) {
+    const file = `app/${page}.html`;
+    const links = tags(read(file), 'a').map(tag => tag.href);
+    assert.ok(links.includes(`/app/${related}.html`), `${file}: missing ${related} link`);
+    assert.ok(links.some(link => /^mailto:corporate@vaaresources\.com(?:\?|$)/.test(link)), `${file}: missing support email`);
+  }
 });
 
 const measurement = read('assets/site.js');

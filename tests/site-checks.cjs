@@ -30,7 +30,7 @@ function attributes(tag) {
 }
 const tags = (source, name) => [...source.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(match => attributes(match[0]));
 const ids = source => [...source.matchAll(/\bid\s*=\s*(["'])(.*?)\1/gs)].map(match => match[2]);
-const pageUrl = file => `${origin}/${file === 'index.html' ? '' : file}`;
+const pageUrl = file => `${origin}/${file.replace(/(^|\/)index\.html$/, '$1')}`;
 const localFile = url => decodeURIComponent(url.pathname.replace(/^\//, '') || 'index.html');
 
 test('HTML has unique IDs, one H1, useful metadata and a single canonical URL', () => {
@@ -244,7 +244,7 @@ test('Public approvals copy omits private application details and 121 copy refle
   assert.match(event, /completed its participation/i);
   assert.match(event, /strong interest/i);
   assert.match(event, /"datePublished": "2026-09-03"/);
-  assert.match(event, /"dateModified": "2026-10-17"/);
+  assert.match(event, /"dateModified": "2026-12-13"/);
   assert.match(event, /corporate@vaaresources.com/);
 });
 
@@ -278,3 +278,85 @@ test('Home hero preload and image share lighter responsive variants', () => {
   assert.ok(fs.statSync(path.join(root, 'images/holleton-aerial-hero-medium.webp')).size < original * 0.5);
 });
 
+test('Project briefings have a distinct event, even if their placement is reused', () => {
+  const required = ['index.html','corporate/index.html',projectPath.slice(1),'updates/121-mining-investment-global-online-2026.html','updates/holleton-mdcp-lodged-2026.html'];
+  for (const page of required) {
+    const links = tags(html.get(page), 'a').filter(a => a['data-enquiry-type'] === 'briefing');
+    assert.ok(links.length, page);
+    for (const a of links) {
+      assert.equal(a.href, 'mailto:corporate@vaaresources.com?subject=Holleton%20project%20briefing');
+      const url = pageUrl(page);
+      const site = browser(url+'?name=personal');
+      const placement = a['data-placement'];
+      assert.match(placement, /^[a-z_]{1,50}$/);
+      site.click(a.href+'&body=Private', {enquiryType:'briefing',placement});
+      assert.deepEqual(JSON.parse(JSON.stringify(site.events())), [
+        ['event','project_briefing_click',{placement,page_path:new URL(url).pathname,enquiry_type:'briefing'}]
+      ]);
+    }
+  }
+});
+
+test('Marketing pages have distinct descriptions and locally served social images', () => {
+  const descriptions = new Set();
+  for (const [page, source] of html) {
+    if (!source.includes('/assets/site.js')) continue;
+    const metas = tags(source, 'meta');
+    const meta = name => {
+      const matches = metas.filter(m => (m.name || m.property) === name);
+      assert.equal(matches.length, 1, page+' '+name);
+      return matches[0].content;
+    };
+    const d = meta('description');
+    assert.ok(!descriptions.has(d), page);
+    descriptions.add(d);
+    assert.equal(meta('og:url'),pageUrl(page));
+    const card = new URL(meta('og:image'));
+    assert.equal(card.origin,origin);
+    assert.ok(fs.existsSync(path.join(root,localFile(card))),page);
+    assert.equal(meta('twitter:image'),card.href);
+    assert.ok(meta('og:image:alt').trim());
+    assert.ok(meta('og:title') && meta('og:description'));
+  }
+});
+
+test('Every sitemap page is reachable by crawling ordinary HTML links from home', () => {
+  const seen = new Set(['index.html']);
+  for (const page of seen) {
+    for (const {href} of tags(html.get(page), 'a')) {
+      if (!href) continue;
+      const url = new URL(href, pageUrl(page));
+      if (url.origin !== origin) continue;
+      const target = localFile(url).replace(/\/$/, '/index.html');
+      if (html.has(target)) seen.add(target);
+    }
+  }
+  assert.deepEqual([...seen].sort(), [...html.keys()].sort());
+});
+
+test('Navigation to company, assessment and 3D tour counts once per link and excludes self-links', () => {
+  for (const [url, event] of [
+    ['/corporate/', 'corporate_details_click'],
+    ['/partnerships/gold-tailings-stockpile-assessment.html', 'assessment_details_click'],
+    ['/projects/holleton-walkthrough.html', 'holleton_tour_click']
+  ]) {
+    const home = browser();
+    home.click(url+'?utm_source=test#ignore');
+    home.click('https://example.com'+url);
+    assert.deepEqual(JSON.parse(JSON.stringify(home.events())),[['event',event,{placement:'page_link',page_path:'/'}]]);
+    const self = browser(origin+url);
+    self.click('#ignore');
+    assert.equal(self.events().length,0);
+  }
+});
+
+test('Holleton and assessment keep their distinct purposes and enduring URLs', () => {
+  const home = html.get('index.html');
+  assert.ok(home.indexOf('data-enquiry-type="briefing"') < home.indexOf('href="/partnerships/gold-tailings-stockpile-assessment.html"'));
+  const project = html.get(projectPath.slice(1));
+  assert.ok(project.includes('id="site-views"') && project.indexOf('id="site-views"') < project.indexOf('id="historical-drilling"'));
+  const service = html.get('partnerships/gold-tailings-stockpile-assessment.html');
+  assert.ok(service.includes('<title>Gold Tailings &amp; Stockpile Assessment WA | VAA Resources</title>'));
+  assert.ok(service.includes('data-placement="stockpile_assessment"'));
+  assert.match(html.get('projects/holleton-walkthrough.html'),/No live data/i);
+});

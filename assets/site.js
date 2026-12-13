@@ -27,14 +27,20 @@
       };
       if (destination.protocol === 'mailto:' && destination.pathname.toLowerCase() === 'corporate@vaaresources.com') {
         const enquiryType = link.dataset.enquiryType;
-        window.gtag('event', 'corporate_email_click', {
+        window.gtag('event', enquiryType === 'briefing' ? 'project_briefing_click' : 'corporate_email_click', {
           ...context,
-          enquiry_type: ['project', 'technical', 'corporate'].includes(enquiryType) ? enquiryType : 'corporate'
+          enquiry_type: ['project', 'technical', 'corporate', 'briefing'].includes(enquiryType) ? enquiryType : 'corporate'
         });
-      } else if (destination.origin === window.location.origin && destination.pathname === '/projects/learys-lament-holleton.html' && window.location.pathname !== destination.pathname) {
-        window.gtag('event', 'project_details_click', context);
-      } else if (destination.origin === window.location.origin && destination.pathname === '/technology/fraben.html' && window.location.pathname !== destination.pathname) {
-        window.gtag('event', 'fraben_details_click', context);
+      } else if (destination.origin === window.location.origin && destination.pathname !== window.location.pathname) {
+        const navigation = {
+          '/projects/learys-lament-holleton.html': 'project_details_click',
+          '/technology/fraben.html': 'fraben_details_click',
+          '/projects/holleton-walkthrough.html': 'holleton_tour_click',
+          '/corporate/': 'corporate_details_click',
+          '/partnerships/gold-tailings-stockpile-assessment.html': 'assessment_details_click'
+        };
+        const name = navigation[destination.pathname];
+        if (name) window.gtag('event', name, context);
       }
     } catch (_) {
       // Measurement must never interrupt navigation or opening an email app.

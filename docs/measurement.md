@@ -58,3 +58,21 @@ Once access is available, compare equal periods and separate branded searches
 (VAA, FRABEN, Holleton, Leary's Lament) from broader gold-reprocessing searches.
 Track actual enquiries separately from email clicks. At this traffic level,
 monthly review is more useful than interpreting individual daily fluctuations.
+
+## December 2026 changes
+
+The Holleton briefing link sends one project_briefing_click with enquiry_type=briefing.
+It is separate from corporate_email_click. The latter continues to cover other corporate,
+technical and material enquiries. Include both when comparing total mail link activity
+with earlier periods. The link opens a draft. Count incoming enquiries and meetings
+separately. No names, email bodies or subjects are added to the event parameters.
+
+New navigation events are corporate_details_click, holleton_tour_click and
+assessment_details_click. Compare by page_path and placement. Home, campaign, corporate,
+the November project milestone and the 121 recap all offer a briefing.
+
+Evaluate the rollout in Search Console using the submitted canonical URLs. Compare 28-day
+periods, with Australia separate, and distinguish branded queries from generic searches
+for WA gold reprocessing, historic gold heaps, gold tailings assessment and stockpile
+assessment. Record impressions, clicks, CTR and average position. Low-volume terms
+may be omitted. Do not infer an enquiry or a ranking from a missing or isolated result.

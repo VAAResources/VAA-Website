@@ -29,3 +29,12 @@ The homepage hero has 800, 1600 and 2400-pixel variants with matched image/prelo
 source sets. The smaller versions retain the original photograph and composition;
 no objects have been added or removed.
 
+## 13 December 2026
+
+The public homepage highlights Holleton. /corporate/ is the canonical route for
+corporate and investor relations. Keep public discussion factual and route project
+briefing requests to the corporate mailbox. Preserve the fixed-fee assessment URL.
+The illustrated guide and 3D water supply tour live under /projects/. The latter
+is an indicative concept with public survey stills and no real telemetry.
+Use only approved public site images and illustrative geometry in the tour.
+Images named share-*.jpg are 1200 by 630 previews for social links.

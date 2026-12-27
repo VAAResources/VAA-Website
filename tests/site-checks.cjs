@@ -10,6 +10,7 @@ const { test } = require('node:test');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://www.vaaresources.com';
 const projectPath = '/projects/learys-lament-holleton.html';
+const portalFile = 'portal/index.html';
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 function walk(directory = root) {
   return fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -50,11 +51,16 @@ test('HTML has unique IDs, one H1, useful metadata and a single canonical URL', 
     const canonicals = tags(source, 'link').filter(tag => tag.rel === 'canonical');
     assert.equal(canonicals.length, 1, `${file}: expected one canonical`);
     assert.equal(canonicals[0].href, pageUrl(file), `${file}: incorrect canonical`);
-    const robots = tags(source, 'meta').find(tag => tag.name === 'robots');
-    assert.ok(!/noindex/i.test(robots?.content || ''), `${file}: public page is noindex`);
+    const robots = tags(source, 'meta').filter(tag => tag.name === 'robots');
+    if (file === portalFile) {
+      assert.equal(robots.length, 1, 'Portal needs a single robots directive');
+      assert.deepEqual(robots[0].content.toLowerCase().split(/[\s,]+/).sort(), ['nofollow', 'noindex']);
+    } else {
+      assert.ok(!robots.some(tag => /noindex/i.test(tag.content)), `${file}: public page is noindex`);
+    }
     const schemas = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
       .filter(match => attributes(match[1]).type === 'application/ld+json');
-    if (file !== 'privacy.html') assert.ok(schemas.length, `${file}: no structured data`);
+    if (file !== 'privacy.html' && file !== portalFile) assert.ok(schemas.length, `${file}: no structured data`);
     for (const schema of schemas) assert.doesNotThrow(() => JSON.parse(schema[2]), `${file}: invalid JSON-LD`);
   }
 });
@@ -92,7 +98,7 @@ test('Sitemap covers exactly the canonical public pages and is advertised in rob
   const sitemap = read('sitemap.xml');
   const locations = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => unescape(match[1]));
   assert.equal(new Set(locations).size, locations.length, 'Duplicate sitemap URLs');
-  assert.deepEqual(locations.sort(), htmlFiles.map(pageUrl).sort());
+  assert.deepEqual(locations.sort(), htmlFiles.filter(file => file !== portalFile).map(pageUrl).sort());
   for (const match of sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)) {
     assert.match(match[1], /^\d{4}-\d{2}-\d{2}$/, 'Invalid sitemap date');
     assert.ok(!Number.isNaN(Date.parse(match[1])), 'Unparseable sitemap date');
@@ -108,7 +114,7 @@ test('Public pages use corporate-only email and reserve measurement for marketin
     for (const email of emails) assert.equal(email.toLowerCase(), 'corporate@vaaresources.com', `${file}: noncorporate email`);
     const scripts = tags(source, 'script');
     const shared = scripts.filter(tag => tag.src === '/assets/site.js');
-    const informational = ['privacy.html', 'app/privacy.html', 'app/support.html'].includes(file);
+    const informational = ['privacy.html', 'app/privacy.html', 'app/support.html', portalFile].includes(file);
     assert.equal(shared.length, informational ? 0 : 1, `${file}: unexpected shared script count`);
     if (informational) {
       assert.ok(scripts.every(script => !script.src && script.type === 'application/ld+json'), `${file}: unexpected executable script`);
@@ -117,6 +123,40 @@ test('Public pages use corporate-only email and reserve measurement for marketin
     assert.doesNotMatch(source, /gtag\s*\(/, `${file}: legacy inline tracking`);
   }
   assert.doesNotMatch(read('assets/site.js'), /investor_enquiry_click|\b(?:admin|steve)@/i);
+});
+
+function linksWithContent(source) {
+  return [...source.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+    .map(match => ({ ...attributes(match[1]), content: match[2] }));
+}
+
+test('Every marketing header links directly to Portal Login without JavaScript', () => {
+  for (const [file, source] of html) {
+    if (!source.includes('/assets/site.js')) continue;
+    const header = source.match(/<header\b[^>]*>([\s\S]*?)<\/header>/i);
+    assert.ok(header, `${file}: missing header`);
+    const links = linksWithContent(header[1]).filter(link => link.href === '/portal/');
+    assert.equal(links.length, 1, `${file}: expected one portal link in header`);
+    assert.match(links[0].content.replace(/<[^>]*>/g, ' '), /\bPortal\s+Login\b/, file);
+  }
+});
+
+test('Portal sends staff and private visitors to separate Holleton logins without collecting credentials', () => {
+  const source = html.get(portalFile);
+  assert.ok(source, 'Missing portal page');
+  assert.doesNotMatch(source, /<(?:form|input|textarea|iframe|script)\b|\son\w+\s*=|javascript:/i);
+  const external = linksWithContent(source).filter(link => link.href &&
+    !link.href.startsWith('mailto:corporate@vaaresources.com?') && new URL(link.href, pageUrl(portalFile)).origin !== origin);
+  assert.equal(external.length, 2, 'Only the two Holleton logins should link to external sites');
+  for (const [heading, href] of [
+    ['Staff login', 'https://holleton.vaaresources.com/machine-book/'],
+    ['Private login', 'https://holleton.vaaresources.com/']
+  ]) {
+    const link = external.find(link => link.href === href);
+    assert.ok(link, `Missing direct link to ${href}`);
+    assert.ok(link.rel?.split(/\s+/).includes('nofollow'), `${heading}: missing nofollow`);
+    assert.equal(link.content.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/i)?.[1].trim(), heading, href);
+  }
 });
 
 test('App support and privacy routes have a direct email contact and link to each other', () => {
@@ -320,7 +360,7 @@ test('Marketing pages have distinct descriptions and locally served social image
   }
 });
 
-test('Every sitemap page is reachable by crawling ordinary HTML links from home', () => {
+test('Every sitemap page and the portal are reachable by crawling ordinary HTML links from home', () => {
   const seen = new Set(['index.html']);
   for (const page of seen) {
     for (const {href} of tags(html.get(page), 'a')) {

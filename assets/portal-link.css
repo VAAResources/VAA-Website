@@ -1,0 +1,53 @@
+/* Keep the login beside the logo on small screens, above the page links. */
+header .portal-link {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 16px;
+  background:#25392f;
+  color:#fbfaf6;
+  font:700 11px/1.2 Arial,Helvetica,sans-serif;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-decoration:none;
+  white-space:nowrap;
+}
+header .portal-link::before {
+  content:"";
+  width:14px;
+  height:16px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 18' fill='none' stroke='%23f2cb86' stroke-width='1.6'%3E%3Crect x='2' y='7' width='12' height='9' rx='1.5'/%3E%3Cpath d='M4.5 7V5a3.5 3.5 0 0 1 7 0v2M8 10v3'/%3E%3C/svg%3E");
+}
+header .portal-link:hover, header .portal-link:focus-visible { background:#171a17; color:#fff }
+header .portal-link:focus-visible { outline:3px solid #834a31; outline-offset:3px }
+.header-actions { display:flex; align-items:center; gap:12px }
+.header-actions .header-contact { min-height:44px; display:flex; align-items:center }
+.portal-bar > :first-child { margin-right:auto }
+@media (max-width:1060px) {
+  .nav-wrap, .nav-wrap nav { gap:12px }
+  .nav-wrap .brand-logo { width:112px }
+  .header-actions { gap:8px }
+  .header-actions .header-contact, header .portal-link { font-size:10px; letter-spacing:.05em; padding-inline:11px }
+}
+@media (max-width:900px) {
+  .nav-wrap .secondary-nav { display:none }
+}
+@media (max-width:800px) {
+  .nav-wrap { gap:0 }
+  .header-actions { grid-column:2; grid-row:1 }
+  header .portal-bar { display:flex; flex-flow:row wrap; align-items:center; gap:0 14px }
+  .portal-bar .logo { width:100px }
+  .portal-bar > .portal-link { order:-1 }
+  .portal-bar > :first-child { order:-2 }
+  .portal-bar > :nth-child(2) { flex-basis:100% }
+  nav.portal-bar > :nth-child(2) { flex-basis:auto }
+  nav.portal-bar::after { content:""; flex-basis:100%; order:-1 }
+}
+@media (max-width:398px) {
+  .nav-wrap .brand-logo { width:84px }
+  .header-actions .header-contact { border:0; padding-inline:3px }
+  .header-actions { gap:6px }
+  header .portal-link { gap:6px; padding-inline:9px }
+}

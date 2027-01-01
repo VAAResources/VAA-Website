@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Modular Carbon-in-Pulp System in 3D | VAA Resources</title>
-  <meta name="description" content="Tour VAA’s modular carbon-in-pulp (CIP) concept for recovering gold from fines. See how building the plant in sections could reduce construction costs.">
-  <meta name="robots" content="index, follow, max-image-preview:large">
+  <title>Modular CIP for Gold-Bearing Fines | VAA Resources</title>
+  <meta name="description" content="VAA Resources is developing a modular carbon-in-pulp (CIP) system in-house to recover gold from fines and reduce plant construction costs.">
+  <meta name="robots" content="index, follow, max-image-preview:none">
   <link rel="canonical" href="https://www.vaaresources.com/technology/modular-cip.html">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/tour.css">
@@ -14,49 +14,34 @@
   <meta property="og:locale" content="en_AU">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.vaaresources.com/technology/modular-cip.html">
-  <meta property="og:title" content="VAA’s modular CIP system in 3D">
-  <meta property="og:description" content="Explore VAA’s concept for an ultra-low-cost modular CIP plant to recover gold from fines.">
-  <meta property="og:image" content="https://www.vaaresources.com/images/share-cip.jpg?v=open-air">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="VAA’s open-air modular CIP concept with a row of tanks and a raised walkway">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="VAA’s modular CIP system in 3D">
-  <meta name="twitter:description" content="Explore our modular CIP concept for recovering gold from fines.">
-  <meta name="twitter:image" content="https://www.vaaresources.com/images/share-cip.jpg?v=open-air">
+  <meta property="og:title" content="Modular CIP for gold-bearing fines">
+  <meta property="og:description" content="VAA is developing a modular carbon-in-pulp system to recover gold from fines.">
+  <meta property="og:image" content="https://www.vaaresources.com/images/vaa-resources-logo.jpg">
+  <meta property="og:image:alt" content="VAA Resources logo">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Modular CIP for gold-bearing fines">
+  <meta name="twitter:description" content="Our team is developing a modular carbon-in-pulp system to recover gold from fines.">
+  <meta name="twitter:image" content="https://www.vaaresources.com/images/vaa-resources-logo.jpg">
   <script src="/assets/site.js" defer></script>
-  <script src="/assets/cip-model.js?v=open-air" defer></script>
-  <script src="/assets/cip-tour.js?v=fines" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Modular carbon-in-pulp system in 3D",
+    "name": "Modular CIP for gold-bearing fines",
     "url": "https://www.vaaresources.com/technology/modular-cip.html",
     "datePublished": "2027-01-01",
     "inLanguage": "en-AU",
-    "publisher": {"@type":"Organization","@id":"https://www.vaaresources.com/#organization","name":"VAA Resources Pty Ltd"},
-    "primaryImageOfPage": {"@type":"ImageObject","url":"https://www.vaaresources.com/images/share-cip.jpg?v=open-air"}
+    "publisher": {"@type":"Organization","@id":"https://www.vaaresources.com/#organization","name":"VAA Resources Pty Ltd"}
   }
   </script>
   <style>
-    main.wrap { padding-top:clamp(24px,3vw,36px) }
-    .lead { max-width:900px; margin-bottom:22px }
-    .scene { height:clamp(315px,42vw,508px) }
-    .stops { grid-template-columns:repeat(4,minmax(0,1fr)) }
-    .rotate button { font-size:23px; font-weight:400 }
-    .rotate #wider { border-left:1px solid #ffffff44 }
-    .caption p { min-height:3.3em }
-    .columns section > a { display:inline-block; margin-top:5px }
-    #poster img { width:100% }
-    @media(max-width:600px) {
-      .scene { height:clamp(244px,70vw,330px) }
-      .stops { grid-template-columns:repeat(2,1fr) }
-      .rotate { right:5px }
-      .rotate button { width:43px }
-      .stamp { left:6px; padding-inline:4px; font-size:9px }
-      .caption p { min-height:0 }
-    }
+    body { min-height:100vh; display:flex; flex-direction:column }
+    footer { margin-top:auto }
+    h1 { font-size:clamp(38px,5.6vw,68px) }
+    .columns { margin:32px 0 24px; padding:28px 0; grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .columns p { margin:12px 0 0 }
+    .columns h2 { font-size:clamp(28px,3vw,36px) }
+    @media(max-width:800px) { .columns section + section { margin-top:26px } }
   </style>
 </head>
 <body>
@@ -71,58 +56,20 @@
 </header>
 <main class="wrap" id="main">
   <p class="label">VAA Resources &nbsp; / &nbsp; In-house development</p>
-  <h1>Modular CIP in 3D</h1>
-  <p class="lead">Our goal is an ultra-low-cost carbon-in-pulp (CIP) system for recovering gold from fines. We’re designing the plant in repeatable sections to simplify fabrication, transport and assembly on site.</p>
-
-  <figure id="poster">
-    <img src="/images/share-cip.jpg?v=open-air" width="1200" height="630" alt="VAA’s open-air modular CIP concept with a row of tanks and a raised walkway">
-  </figure>
-  <section id="viewer" class="viewer" aria-label="Interactive 3D plant concept" hidden>
-    <div class="scene">
-      <canvas id="cip-scene" tabindex="0" aria-label="Rotatable exterior model of the modular CIP concept" aria-describedby="gesture"></canvas>
-      <div class="stamp">3D concept</div>
-      <div class="rotate">
-        <button type="button" aria-label="Rotate left" id="left"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
-        <button type="button" aria-label="Rotate right" id="right"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 4v6h-6m6 0a9 9 0 1 0-2 8"/></svg></button>
-        <button type="button" aria-label="Zoom out" id="wider">−</button>
-        <button type="button" aria-label="Zoom in" id="closer">+</button>
-      </div>
-      <span id="gesture">Drag to rotate or use the arrow keys</span>
-    </div>
-    <div class="stops" role="group" aria-label="Choose a plant view">
-      <button type="button" aria-pressed="true">Overview</button>
-      <button type="button" aria-pressed="false">Modules</button>
-      <button type="button" aria-pressed="false">Crew access</button>
-      <button type="button" aria-pressed="false">Site assembly</button>
-    </div>
-    <div class="caption">
-      <div aria-live="polite" aria-atomic="true">
-        <h2 id="stop-title">The plant concept</h2>
-        <p id="stop-body">The plant would treat fines, the small particles separated from coarser material during processing.</p>
-      </div>
-      <div class="actions">
-        <button type="button" id="play">Play tour</button>
-        <button type="button" id="reset">Reset view</button>
-      </div>
-    </div>
-  </section>
-  <p class="note">Open-air plant concept. The number, size and arrangement of tanks are illustrative. The model is not to scale.</p>
+  <h1>Modular CIP for gold-bearing fines</h1>
+  <p class="lead">Our goal is an ultra-low-cost carbon-in-pulp (CIP) system for recovering gold from fines. We’re designing the plant in sections for assembly on site.</p>
   <div class="columns">
     <section>
-      <p class="label">Gold recovery</p>
-      <h2>How does CIP recover gold from fines?</h2>
-      <p>Leaching dissolves gold from the fines into the liquid in the slurry. In the CIP tanks, activated carbon captures the dissolved gold. The carbon can then be separated from the slurry for further processing.</p>
-      <p>How the fines are prepared can affect gold recovery. We plan to test representative fines with site water to measure how much gold dissolves and how much the carbon captures.</p>
-      <a href="mailto:corporate@vaaresources.com?subject=Modular%20CIP%20development" data-enquiry-type="technical" data-placement="cip_contact">Discuss CIP with our team →</a>
+      <h2>How it works</h2>
+      <p>After leaching, activated carbon captures dissolved gold from the slurry. The carbon is then separated from the slurry for gold recovery.</p>
     </section>
     <section>
-      <p class="label">VAA’s development programme</p>
-      <h2>Where does CIP fit?</h2>
-      <p>Our separate <a href="/technology/fraben.html" data-placement="cip_fraben">FRABEN research</a> looks at concentrating gold-bearing material without adding chemical reagents during separation. CIP addresses the recovery of gold after leaching.</p>
-      <p>VAA’s proposed first campaign at Holleton uses conventional vat leaching and is independent of both development programmes.</p>
-      <a href="/projects/learys-lament-holleton.html" data-placement="cip_holleton">Explore the Holleton project →</a>
+      <h2>What we’ll test</h2>
+      <p>How the fines are prepared can affect recovery. We plan to test representative fines with site water to assess the design.</p>
     </section>
   </div>
+  <p class="note">This work is separate from our <a href="/technology/fraben.html" data-placement="cip_fraben">FRABEN research</a> and the proposed first campaign at <a href="/projects/learys-lament-holleton.html" data-placement="cip_holleton">Holleton</a>, which uses conventional vat leaching.</p>
+  <p><a href="mailto:corporate@vaaresources.com?subject=Modular%20CIP%20development" data-enquiry-type="technical" data-placement="cip_contact">Discuss CIP with our team →</a></p>
 </main>
 <footer><div class="wrap"><span>© 2027 VAA Resources Pty Ltd</span> <a href="/privacy.html">Privacy</a></div></footer>
 </body>

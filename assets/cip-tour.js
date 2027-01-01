@@ -11,7 +11,7 @@
   const views = [
     {
       title:'The plant concept',
-      body:'VAA is designing a carbon-in-pulp system that our team could build in sections and assemble on site.',
+      body:'The plant would treat fines, the small particles separated from coarser material during processing.',
       yaw:-0.43, tilt:0.53, centre:[0,1.08,0], zoom:1
     },
     {

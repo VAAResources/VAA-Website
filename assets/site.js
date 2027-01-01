@@ -35,6 +35,7 @@
         const navigation = {
           '/projects/learys-lament-holleton.html': 'project_details_click',
           '/technology/fraben.html': 'fraben_details_click',
+          '/technology/modular-cip.html': 'cip_tour_click',
           '/projects/holleton-walkthrough.html': 'holleton_tour_click',
           '/corporate/': 'corporate_details_click',
           '/partnerships/gold-tailings-stockpile-assessment.html': 'assessment_details_click'

@@ -25,18 +25,18 @@ header .portal-link:focus-visible { outline:3px solid #834a31; outline-offset:3p
 .header-actions { display:flex; align-items:center; gap:12px }
 .header-actions .header-contact { min-height:44px; display:flex; align-items:center }
 .portal-bar > :first-child { margin-right:auto }
-@media (max-width:1060px) {
+@media (max-width:1120px) {
   .nav-wrap, .nav-wrap nav { gap:12px }
   .nav-wrap .brand-logo { width:112px }
   .header-actions { gap:8px }
   .header-actions .header-contact, header .portal-link { font-size:10px; letter-spacing:.05em; padding-inline:11px }
 }
-@media (max-width:900px) {
-  .nav-wrap .secondary-nav { display:none }
+@media (max-width:940px) {
+  .nav-wrap { gap:0 }
+  .nav-wrap nav { row-gap:0; column-gap:0 }
+  .header-actions { grid-column:2; grid-row:1 }
 }
 @media (max-width:800px) {
-  .nav-wrap { gap:0 }
-  .header-actions { grid-column:2; grid-row:1 }
   header .portal-bar { display:flex; flex-flow:row wrap; align-items:center; gap:0 14px }
   .portal-bar .logo { width:100px }
   .portal-bar > .portal-link { order:-1 }

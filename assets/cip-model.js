@@ -104,33 +104,43 @@ function createCipModel() {
     }
   }
 
-  // Closed modules with opaque cladding, transport skids and lifting lugs.
+  // Only the outside shell and opaque liquid surface are drawn.
+  function ripples(x,y,z,r,paint) {
+    for (let i=0;i<3;i++) {
+      const radius=r*(0.46+0.26*i);
+      for (const arc of [0.32,3.48]) {
+        const p=(a,d)=>[x+Math.cos(a)*d,y+0.003,z+Math.sin(a)*d];
+        for (let k=0;k<9;k++) {
+          const a=arc+0.19*k+i*0.25, b=a+0.19;
+          const width=t=>0.035*Math.sin(t*Math.PI/9);
+          face([p(a,radius),p(b,radius),p(b,radius+width(k+1)),p(a,radius+width(k))],paint);
+        }
+      }
+    }
+  }
+
+  // Open tank modules, external stiffeners and narrow equipment supports.
   for (const x of [-3.78,0,3.78]) {
     box(x,0.16,0,3.71,0.27,3.62,steel);
-    box(x,0.43,0,3.55,2.29,3.37,green);
-    box(x,2.72,0,3.68,0.13,3.56,deepGreen);
-    box(x,2.85,0,3.51,0.12,3.38,enamel);
-    for (let i=-4;i<=4;i++) box(x+i*0.37,2.97,0,0.045,0.045,3.34,0xe6dfcc);
-    round(x,3.01,-0.06,0.88,0.14,steel);
-    round(x,3.15,-0.06,0.77,0.14,green);
-    round(x,3.29,-0.06,0.8,0.06,silver,0xc4cec8);
-    round(x,3.35,-0.06,0.61,0.03,0x72908a);
-    for (const offset of [-0.23,0.23]) box(x+offset,3.38,-0.06,0.055,0.12,0.07,steel);
-    box(x,3.5,-0.06,0.51,0.045,0.07,safety);
-    for (const offset of [-1.53,1.53]) {
-      box(x+offset,3.01,0,0.12,0.08,3.48,silver);
-    }
+    const edge=(y,d)=>[[x-1.8,y,-d],[x+1.8,y,-d],[x+1.8,y,d],[x-1.8,y,d]];
+    solid(edge(0.43,1.31),edge(2.19,1.68),green,0x887860);
+    ripples(x,2.19,0,1.26,0xb6a88e);
     for (const s of [-1,1]) {
-      box(x,0.50,s*1.71,3.55,0.14,0.08,deepGreen);
-      box(x,2.49,s*1.72,3.56,0.095,0.09,safety);
-      for (let i=-6;i<=6;i++) {
-        box(x+0.255*i,0.65,s*1.7,0.043,1.81,0.045,0x327469);
+      box(x,2.18,s*1.635,3.62,0.29,0.115,deepGreen);
+      box(x+s*1.747,2.18,0,0.115,0.29,3.24,deepGreen);
+      box(x,2.47,s*1.65,3.7,0.067,0.17,silver);
+      box(x+s*1.76,2.47,0,0.165,0.067,3.14,silver);
+      for (const offset of [-1.73,-0.86,0,0.86,1.73]) {
+        beam([x+offset,0.43,s*1.33],[x+offset,2.41,s*1.71],0.105,
+             Math.abs(offset)>1.7 ? silver : 0x36796c);
       }
-      for (const offset of [-1.75,1.75]) {
-        box(x+offset,0.31,s*1.72,0.115,2.55,0.115,silver);
-        box(x+offset,2.85,s*1.72,0.15,0.18,0.13,safety);
-      }
+      box(x,2.345,s*1.734,3.62,0.055,0.05,safety);
+      box(x+s*0.235,2.53,0,0.1,0.14,3.44,steel,silver);
     }
+    box(x,2.67,0,0.75,0.08,0.76,silver);
+    round(x,2.75,0,0.34,0.17,steel,silver,16);
+    round(x,2.92,0,0.265,0.39,green,green,16);
+    round(x,3.31,0,0.28,0.095,steel,enamel,16);
   }
 
   // A painted VAA sign on the outer casing.
@@ -145,15 +155,17 @@ function createCipModel() {
   letter(0,true);
   letter(0.72,true);
 
-  // Freestanding, covered vessel and service enclosure for visual context.
+  // Open service tank with a narrow rim and perimeter rail.
   const cx=-7.74, cz=-0.37;
   round(cx,0.15,cz,1.68,0.21,steel);
   round(cx,0.36,cz,1.55,3.19,0xe5e3d6);
   for (const y of [0.43,1.36,2.31,3.46]) round(cx,y,cz,1.59,0.07,0x98a89f);
   round(cx,2.72,cz,1.565,0.46,green);
-  round(cx,3.55,cz,1.62,0.14,steel,enamel);
-  round(cx,3.69,cz,0.43,0.12,green);
-  const circle=ring(cx,3.69,cz,1.48,16);
+  round(cx,3.55,cz,1.55,0.015,steel,0x477c7c);
+  ripples(cx,3.565,cz,1.16,0x79a39d);
+  const lip=ring(cx,3.62,cz,1.49,36);
+  lip.forEach((p,i)=>beam(p,lip[(i+1)%lip.length],0.158,steel));
+  const circle=ring(cx,3.69,cz,1.49,16);
   circle.forEach(([x,y,z],i) => {
     const next=circle[(i+1)%circle.length];
     box(x,y,z,0.044,0.55,0.044,safety);
@@ -161,14 +173,27 @@ function createCipModel() {
   });
   for (const x of [cx-0.23,cx+0.23]) box(x,0.16,1.29,0.056,3.85,0.06,safety);
   for (let i=0;i<14;i++) box(cx,0.32+i*0.26,1.29,0.49,0.034,0.05,safety);
-  box(7.75,0.15,-0.58,3.35,0.22,2.86,steel);
-  box(7.75,0.37,-0.58,3.18,2.22,2.66,0xf0e9d6);
-  box(7.75,2.59,-0.58,3.4,0.15,2.88,green);
-  for (let i=-5;i<=5;i++) box(7.75+0.29*i,2.74,-0.58,0.045,0.04,2.79,green);
-  box(6.87,0.38,0.78,0.94,1.93,0.07,green);
-  box(6.87,1.45,0.836,0.67,0.61,0.04,0x8ba5ab);
-  box(7.18,1.18,0.86,0.07,0.14,0.06,safety);
-  for (let i=0;i<7;i++) box(8.42,1.08+i*0.115,0.79,1.22,0.066,0.09,steel);
+
+  // Generic outdoor equipment on a steel base.
+  box(7.75,0.15,-0.58,3.35,0.22,2.86,steel,silver);
+  for (const z of [-1.23,0.07]) {
+    const spindle=(x,length,r,colour)=>{
+      const end=u=>ring(0,0,0,r,16).map(([a,,b])=>[u,1.02+b,z+a]);
+      solid(end(x),end(x+length),colour);
+    };
+    box(7.75,0.37,z,2.88,0.15,0.87,steel);
+    box(8.3,0.52,z,1.17,0.27,0.58,deepGreen);
+    box(6.97,0.52,z,0.62,0.28,0.62,green);
+    spindle(6.35,0.6,0.17,silver);
+    spindle(6.64,0.57,0.48,green);
+    spindle(6.69,0.07,0.5,silver);
+    spindle(7.21,0.49,0.24,safety);
+    spindle(7.7,1.37,0.37,deepGreen);
+    for (let i=0;i<8;i++) spindle(7.78+0.125*i,0.058,0.411,green);
+    spindle(8.85,0.18,0.395,steel);
+    round(6.95,1.37,z,0.155,0.49,green,green,16);
+    round(6.95,1.8,z,0.24,0.095,silver,steel,16);
+  }
   for (const x of [6.14,9.35]) {
     round(x,0.15,1.16,0.09,0.74,safety,safety,10);
     round(x,0.66,1.16,0.093,0.1,steel,steel,10);
@@ -198,7 +223,7 @@ function createCipModel() {
     box(x+0.11,y,2.35,0.036,0.066,0.93,safety);
   }
 
-  // A depth buffer keeps distant faces behind the cladding at every angle.
+  // A depth buffer hides distant faces at every angle.
   // Flat shading and a light-space depth pass work without a WebGL dependency.
   function project(axes,centre,scale,width,height) {
     const origin=axes.map(axis => dot(centre,axis));

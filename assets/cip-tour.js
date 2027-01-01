@@ -16,8 +16,8 @@
     },
     {
       title:'Repeatable modules',
-      body:'Repeating the same basic sections could reduce custom fabrication. The enclosed forms illustrate the modular approach.',
-      yaw:0.34, tilt:0.42, centre:[0,1.65,0], zoom:1.59
+      body:'The open-air tanks show how we could assemble the plant from repeatable sections and reduce custom fabrication.',
+      yaw:0.34, tilt:0.58, centre:[0,1.55,0], zoom:1.59
     },
     {
       title:'Access for the crew',
